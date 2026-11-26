@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5560"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>JEE 2027 Tracker</title>
+<style>
+:root{--bg:#edf1f3;--card:#fff;--ink:#14222a;--mute:#5d6f78;--line:#d3dce1;--pri:#0e6b73;--pri2:#d9eef0;--warn:#b4531a;--ok:#1b7f4b;--P:#2563c9;--C:#b4531a;--M:#6b3fa0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1519;--card:#18222a;--ink:#e8eff2;--mute:#97a9b2;--line:#2c3a43;--pri:#5cc4cc;--pri2:#173a40;--warn:#f0985f;--ok:#58d08e;--P:#7fa8f5;--C:#f0985f;--M:#bd9ae8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,Roboto,sans-serif}
+nav{position:fixed;left:0;top:0;bottom:0;width:150px;background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+nav button{font:inherit;text-align:left;padding:0 14px;min-height:50px;border:0;border-radius:10px;background:none;color:var(--ink)}
+nav button.on{background:var(--pri2);color:var(--pri);font-weight:700}
+main{margin-left:150px;padding:22px 26px 60px;max-width:1150px}
+@media(max-width:820px){nav{top:auto;width:auto;right:0;height:60px;flex-direction:row;overflow-x:auto;border-right:0;border-top:1px solid var(--line);padding:5px}nav button{min-width:92px;text-align:center;padding:0 8px}main{margin-left:0;padding:14px 14px 90px}}
+h1,h2{margin:18px 0 8px;line-height:1.2}h2{font-size:21px}h2 small{font-weight:400;color:var(--mute);font-size:16px}
+.P{--c:var(--P)}.C{--c:var(--C)}.M{--c:var(--M)}h2.P,h2.C,h2.M{color:var(--c)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.card.P,.card.C,.card.M{border-left:5px solid var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0}.row b{flex:1}
+.mute{color:var(--mute);font-size:15px}.tag{background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 8px;font-size:14px}
+.big{font-size:92px;font-weight:800;line-height:1;color:var(--pri);font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip,.sm,.btn{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:0 14px}
+.chip.on{background:var(--c,var(--pri));border-color:var(--c,var(--pri));color:#fff;font-weight:700}
+.sm{min-width:54px}.btn{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.bar{flex:1;min-width:80px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--pri))}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;max-width:100%}
+input[type=number]{width:90px}textarea{width:100%;min-height:90px}input.wide{flex:1;min-width:200px}
+.ck{width:30px;height:30px;accent-color:var(--pri)}.done{text-decoration:line-through;color:var(--mute)}
+#warn{background:var(--warn);color:#fff;padding:10px 16px;border-radius:10px;margin-bottom:10px}
+.quote{font-size:20px;border-left:5px solid var(--pri);padding-left:14px;margin:14px 0}
+.warnc{border-color:var(--warn)}
+</style></head><body>
+<nav id="nav"></nav><main><div id="warn" hidden>Storage is blocked in this browser, so changes will not be saved.</div><div id="main"></div></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const CH=[["P","Modern Physics",20],["P","Units & Measurements",8],["P","Experimental Skills",8],["P","Electromagnetic Waves",5],["P","Solids & Gravitation",12],["P","Heat & Thermodynamics",14],["P","Electricity & Magnetism",40],["P","Ray & Wave Optics",16],["P","Kinematics & Laws of Motion",22,1],["P","Work, Energy & Power",14],["P","Fluids",10],
+["C","Mole Concept & Redox",14,1],["C","Chemical Bonding",12],["C","GOC & Isomerism",16],["C","Atomic Structure & Periodicity",14,1],["C","Chemical Kinetics & Solutions",14],["C","Coordination & d/f Block",14],["C","Biomolecules",5],["C","Thermodynamics & Equilibrium",18],["C","Electrochemistry & p-Block",18],["C","Practical Chemistry",8],["C","Hydrocarbons & Haloalkanes",14],["C","Alcohols, Phenols & Ethers",8],["C","Aldehydes, Ketones & Acids",12],["C","Amines",8],
+["M","Basic Maths (prerequisite)",6,1],["M","Matrices & Determinants",12,1],["M","Vectors & 3D Geometry",16],["M","Statistics",8],["M","Sequences & Quadratics",14],["M","Binomial Theorem",8],["M","Sets & Relations",5],["M","Straight Lines & Circles",14],["M","Functions",8],["M","Limits, Continuity & Differentiability",12],["M","Differentiation & Basic Integration",24],["M","Differential Equations",8]];
+const ST={P:["Theory","Solved examples","PYQs","Chapter test"],C:["Theory","NCERT","PYQs","Chapter test"],M:["Theory","Solved examples","PYQs","Chapter test"]};
+const FR=[.4,.25,.3,.05],SN={P:"Physics",C:"Chemistry",M:"Maths"};
+const Q=["Fifty-five days is enough to change a rank. Spend today well.","You don’t need motivation. You need the next tick on the list.","A hard chapter finished today is one less to fear tomorrow.","Accuracy beats volume. Solve fewer questions and check each one.","Missed a day? Skip the guilt. The plan reshuffles, so move on.","Everyone is tired. Do the last hour anyway.","Small ticks add up faster than big plans.","Every PYQ you solve is a question you have already met.","Sleep is part of the syllabus. Protect it.","Open the book first, close it last.","Revision is where marks are made.","Progress, not perfection: one more chapter forward."];
+const KEY="jee27",DEF={s:{start:"2026-11-26",exam:"2027-01-20",hWeek:11,hSun:6,reserve:10,share:[.4,.35,.25],pq:60},d:{},pq:{},rev:{},tasks:[],hours:{},tests:[],why:"",exp:""};
+let S;function load(o){S=Object.assign(JSON.parse(JSON.stringify(DEF)),o||{});S.s=Object.assign({},DEF.s,S.s)}
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){load()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$("#warn").hidden=false}}
+const pad=n=>String(n).padStart(2,"0"),fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},today=()=>fmt(new Date());
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)},diffD=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const pretty=s=>parse(s).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function prog(k){let a=0,b=0;CH.forEach((c,i)=>{if(k&&c[0]!==k)return;ST[c[0]].forEach((n,j)=>{b+=c[2]*FR[j];if(S.d[i+"."+j])a+=c[2]*FR[j]})});return b?a/b:0}
+function streak(){let n=0,d=today();if(!(S.hours[d]>=8))d=addD(d,-1);while(S.hours[d]>=8){n++;d=addD(d,-1)}return n}
+function plan(){const s=S.s,end=addD(s.exam,-s.reserve),q={P:[],C:[],M:[]};
+CH.forEach((c,i)=>ST[c[0]].forEach((n,j)=>{if(!S.d[i+"."+j])q[c[0]].push({i,j,h:c[2]*FR[j]})}));
+const days=[];for(let d=today();d<=end;d=addD(d,1)){const sun=parse(d).getDay()===0;let tot=sun?s.hSun:s.hWeek;const items=[];
+if(sun){items.push({txt:"Weekly test + error analysis",h:2});tot-=2}
+["P","C","M"].forEach((k,x)=>{let b=tot*s.share[x];const L=q[k];while(b>.05&&L.length){const a=L[0],u=Math.min(a.h,b);items.push({i:a.i,j:a.j,h:u});a.h-=u;b-=u;if(a.h<.05)L.shift()}});
+days.push({date:d,hrs:sun?s.hSun:tot,items})}
+return{days,end,left:[].concat(q.P,q.C,q.M).reduce((a,b)=>a+b.h,0),rest:q}}
+const itx=it=>it.txt||(SN[CH[it.i][0]]+" · "+CH[it.i][1]+" · "+ST[CH[it.i][0]][it.j]+" · "+it.h.toFixed(1)+"h");
+function revList(){const r=[];CH.forEach((c,i)=>{const d=S.d[i+".2"];if(d)[3,7,15].forEach((n,k)=>r.push({i,n,k:k+1,key:i+"."+k,due:addD(d,n)}))});return r.sort((a,b)=>a.due<b.due?-1:1)}
+const V={};
+V.home=()=>{const s=S.s,p=plan(),ex=parse(s.exam);ex.setHours(9,0,0,0);const ms=Math.max(0,ex-new Date()),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);
+const t=today(),due=revList().filter(r=>r.due<=t&&!S.rev[r.key]).length,day=p.days[0],qn=Q[((diffD(s.start,t)%Q.length)+Q.length)%Q.length];
+const late=t>p.end;
+return`<div class="card"><div class="mute">Days left for JEE Main Session 1 (${pretty(s.exam)})</div><div class="big">${dd}<span class="mute" style="font-size:26px;letter-spacing:0"> days ${hh} h</span></div>
+<div class="mute">${late?"Final phase: full mocks and revision only.":"Study phase ends "+pretty(p.end)+". Then "+s.reserve+" days of mocks and revision."}</div></div>
+<div class="quote">${qn}</div>
+${!S.exp||diffD(S.exp,t)>=7?'<div class="card warnc">Back up your data (Tracker tab). Last backup: '+(S.exp||"never")+'</div>':""}
+<div class="grid"><div class="card"><h2>Today’s plan</h2>${late?"<p>Take a full mock and review every wrong question.</p>":(day&&day.items.length?day.items.map(it=>`<div class="row ${it.txt?"":CH[it.i][0]}"><span>${esc(itx(it))}</span></div>`).join("")+'<button class="btn" data-a="tgplan">Add to my targets</button>':"<p>Nothing left in the plan.</p>")}</div>
+<div class="card"><h2>Progress</h2>${["P","C","M"].map(k=>`<div class="row ${k}"><b>${SN[k]}</b><div class="bar"><i style="width:${prog(k)*100}%"></i></div><span>${Math.round(prog(k)*100)}%</span></div>`).join("")}
+<div class="row"><span>Revisions due: <b>${due}</b></span><span>Streak (8h+ days): <b>${streak()}</b></span></div>
+<div class="row"><label>Hours studied today <input type="number" step=".5" min="0" max="20" data-c="hrs" value="${S.hours[t]||""}"></label></div></div></div>`};
+V.plan=()=>{const p=plan(),s=S.s;const avail=p.days.reduce((a,d)=>a+d.hrs,0);
+let h=`<h1>Day-wise plan</h1><div class="card ${p.left>1?"warnc":""}">${p.left>1?"At this pace about <b>"+Math.round(p.left)+" h</b> of work will not fit before the final phase. The lowest-priority chapters at the end of each subject will slip first. Raise daily hours or trim in Tracker.":"Everything fits before the final phase. Hours available: "+Math.round(avail)+"."} The plan rebuilds from today every time you tick something, so missed days shift forward automatically.</div>`;
+h+=p.days.slice(0,14).map(d=>`<div class="card"><div class="row"><b>${pretty(d.date)}</b><span class="mute">${d.hrs} h</span></div>${d.items.map(it=>`<div class="row ${it.txt?"":CH[it.i][0]}"><span>${esc(itx(it))}</span></div>`).join("")||'<span class="mute">Free day</span>'}</div>`).join("");
+return h+`<div class="card"><b>${pretty(addD(p.end,1))} to ${pretty(s.exam)}:</b> full mocks every second day, error review, and revision of every chapter.</div>`};
+V.ch=()=>["P","C","M"].map(k=>`<h2 class="${k}">${SN[k]} <small>${Math.round(prog(k)*100)}%</small></h2>`+CH.map((c,i)=>c[0]!==k?"":`<div class="card ${k}"><div class="row"><b>${c[1]}</b>${c[3]?'<span class="tag">revise first</span>':""}<span class="mute">${c[2]} h</span></div><div class="chips">${ST[k].map((n,j)=>{const on=S.d[i+"."+j];return`<button class="chip ${on?"on":""}" data-a="st" data-v="${i}.${j}">${on?"✓ ":""}${n}</button>`}).join("")}</div><div class="row"><span class="mute">PYQs ${S.pq[i]||0}/${S.s.pq}</span><div class="bar"><i style="width:${Math.min(100,(S.pq[i]||0)/S.s.pq*100)}%"></i></div><button class="sm" data-a="pq" data-v="${i}" data-w="-5">−5</button><button class="sm" data-a="pq" data-v="${i}" data-w="5">+5</button></div></div>`).join("")).join("");
+V.rev=()=>{const t=today(),all=revList().filter(r=>!S.rev[r.key]),now=all.filter(r=>r.due<=t),soon=all.filter(r=>r.due>t&&r.due<=addD(t,7));
+const row=r=>`<div class="card ${CH[r.i][0]}"><div class="row"><input class="ck" type="checkbox" data-a="rv" data-v="${r.key}"><b>${CH[r.i][1]}</b><span class="mute">Revision ${r.k} · ${pretty(r.due)}</span></div></div>`;
+return`<h1>Revision</h1><p class="mute">Each chapter is scheduled 3, 7 and 15 days after you finish its PYQs.</p><h2>Due now (${now.length})</h2>${now.map(row).join("")||'<p class="mute">Nothing due.</p>'}<h2>Next 7 days</h2>${soon.map(row).join("")||'<p class="mute">Nothing coming up.</p>'}`};
+V.tg=()=>{const t=today(),row=(k,x)=>`<div class="card"><div class="row"><input class="ck" type="checkbox" data-a="tgtog" data-v="${k}" ${x.x?"checked":""}><b class="${x.x?"done":""}">${esc(x.t)}</b><span class="mute">${x.d===t?"":pretty(x.d)}</span><button class="sm" data-a="tgdel" data-v="${k}">✕</button></div></div>`;
+const T=S.tasks.map((x,k)=>[k,x]),pend=T.filter(a=>a[1].d<t&&!a[1].x),td=T.filter(a=>a[1].d===t);
+return`<h1>Daily targets</h1><div class="row"><input class="wide" id="tin" placeholder="Type a target for today and press Add"><button class="btn" data-a="tgadd">Add</button></div>
+${pend.length?"<h2>Carried over</h2>"+pend.map(a=>row(a[0],a[1])).join(""):""}<h2>Today (${td.filter(a=>a[1].x).length}/${td.length})</h2>${td.map(a=>row(a[0],a[1])).join("")||'<p class="mute">No targets yet.</p>'}`};
+V.tests=()=>{const T=S.tests,avg=T.slice(-3).reduce((a,x)=>a+x.p+x.c+x.m,0)/(Math.min(3,T.length)||1);
+return`<h1>Tests</h1><div class="card"><div class="row"><select id="tt"><option>Mock</option><option>Weekly test</option><option>Chapter test</option></select><input type="date" id="td" value="${today()}"></div>
+<div class="row"><label>Physics <input type="number" id="tp"></label><label>Chemistry <input type="number" id="tc"></label><label>Maths <input type="number" id="tm"></label><button class="btn" data-a="tadd">Save</button></div><div class="mute">Marks out of 100 per subject. Negative marks are allowed.</div></div>
+${T.length?`<div class="mute">Average of last ${Math.min(3,T.length)}: <b>${Math.round(avg)}/300</b></div>`:""}${T.map((x,k)=>[k,x]).reverse().map(([k,x])=>`<div class="card"><div class="row"><b>${esc(x.k)} · ${pretty(x.d)}</b><span>P ${x.p} · C ${x.c} · M ${x.m}</span><b>${x.p+x.c+x.m}/300</b><button class="sm" data-a="tdel" data-v="${k}">✕</button></div></div>`).join("")}`};
+V.tr=()=>{const s=S.s,t=today(),days=[...Array(14)].map((_,k)=>addD(t,k-13));
+return`<h1>Tracker</h1><div class="card"><h2>Hours, last 14 days</h2>${days.map(d=>`<div class="row"><span class="mute" style="width:84px">${pretty(d)}</span><div class="bar"><i style="width:${Math.min(100,(S.hours[d]||0)/14*100)}%"></i></div><span style="width:44px">${S.hours[d]||0}</span></div>`).join("")}</div>
+<div class="card"><h2>Plan settings</h2><div class="row"><label>Exam date <input type="date" data-c="set" data-k="exam" value="${s.exam}"></label></div>
+<div class="row"><label>Hours per day <input type="number" data-c="set" data-k="hWeek" value="${s.hWeek}"></label><label>Sunday hours <input type="number" data-c="set" data-k="hSun" value="${s.hSun}"></label><label>Final-phase days <input type="number" data-c="set" data-k="reserve" value="${s.reserve}"></label></div>
+<div class="row"><label>Physics % <input type="number" data-c="set" data-k="sp" value="${Math.round(s.share[0]*100)}"></label><label>Chemistry % <input type="number" data-c="set" data-k="sc" value="${Math.round(s.share[1]*100)}"></label><span class="mute">Maths gets the rest (${Math.round(s.share[2]*100)}%)</span></div>
+<div class="row"><label>PYQ target per chapter <input type="number" data-c="set" data-k="pq" value="${s.pq}"></label></div></div>
+<div class="card"><h2>Why I am doing this</h2><textarea data-c="why" placeholder="Write it once. Read it on bad days.">${esc(S.why)}</textarea></div>
+<div class="card"><h2>Backup</h2><p class="mute">Your data lives only on this tablet. Save a backup file every week.</p><div class="row"><button class="btn" data-a="exp">Save backup file</button><label class="btn" style="display:inline-flex;align-items:center">Restore backup<input type="file" accept=".json" data-c="imp" hidden></label></div></div>`};
+const A={tab(v){tab=v;render()},st(v){S.d[v]?delete S.d[v]:S.d[v]=today();save();render()},
+pq(v,w){S.pq[v]=Math.max(0,(S.pq[v]||0)+Number(w));save();render()},rv(v){S.rev[v]=today();save();render()},
+tgadd(){const x=$("#tin").value.trim();if(x){S.tasks.push({t:x,d:today(),x:0});save();render();$("#tin").focus()}},
+tgtog(v){S.tasks[v].x=S.tasks[v].x?0:1;save();render()},tgdel(v){S.tasks.splice(v,1);save();render()},
+tgplan(){const d=plan().days[0];if(d)d.items.forEach(it=>S.tasks.push({t:itx(it),d:today(),x:0}));save();tab="tg";render()},
+tadd(){const n=id=>Number($("#"+id).value)||0;S.tests.push({k:$("#tt").value,d:$("#td").value||today(),p:n("tp"),c:n("tc"),m:n("tm")});S.tests.sort((a,b)=>a.d<b.d?-1:1);save();render()},
+tdel(v){S.tests.splice(v,1);save();render()},
+exp(){S.exp=today();save();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="jee-backup-"+today()+".json";a.click();render()}};
+const C={hrs(t){S.hours[today()]=Number(t.value)||0;save();render()},why(t){S.why=t.value;save()},
+set(t){const k=t.dataset.k,v=t.value,s=S.s;if(k==="exam"&&v)s.exam=v;else if(k==="sp"||k==="sc"){const p=k==="sp"?Number(v):s.share[0]*100,c=k==="sc"?Number(v):s.share[1]*100;if(p>=0&&c>=0&&p+c<=100)s.share=[p/100,c/100,1-(p+c)/100]}else if(k!=="exam"&&Number(v)>=0)s[k]=Number(v);save();render()},
+imp(t){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{load(JSON.parse(r.result));save();render();alert("Backup restored")}catch(e){alert("That file is not a valid backup")}};r.readAsText(f)}};
+let tab="home";const TABS=[["home","Home"],["plan","Plan"],["ch","Chapters"],["rev","Revision"],["tg","Targets"],["tests","Tests"],["tr","Tracker"]];
+function render(){const y=scrollY;$("#nav").innerHTML=TABS.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${t[0]===tab?"on":""}">${t[1]}</button>`).join("");$("#main").innerHTML=V[tab]();scrollTo(0,y)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&b.tagName!=="INPUT"&&A[b.dataset.a]){if(b.dataset.a==="tab")scrollTo(0,0);A[b.dataset.a](b.dataset.v,b.dataset.w)}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="rv"||t.dataset.a==="tgtog"){A[t.dataset.a](t.dataset.v)}else if(t.dataset.c)C[t.dataset.c](t)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="tin")A.tgadd()});
+setInterval(()=>{if(tab==="home"&&!document.activeElement.matches("input,textarea"))render()},60000);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script></body></html>
